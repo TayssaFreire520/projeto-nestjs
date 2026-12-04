@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import type { HydratedDocument } from 'mongoose';
+import { Role } from '../../auth/role.enum.js';
 // Custo do hash: cada +1 dobra o tempo de cálculo.
 const SALT_ROUNDS = 10;
 // Aula 26: Atividade Prática "O Guardião de Acessos".
@@ -8,7 +9,6 @@ const SALT_ROUNDS = 10;
 export class Usuario {
   @Prop({ required: true, trim: true })
   nome: string;
-
   @Prop({
     required: true,
     unique: true,
@@ -18,9 +18,16 @@ export class Usuario {
   email: string;
   @Prop({ required: true })
   senha: string;
+  // Aula 32: perfis do usuário. O Mongoose recusa valores
+  // fora do enum; quem se cadastra recebe só 'operador'.
+  @Prop({
+    type: [String],
+    enum: Role,
+    default: [Role.OPERADOR],
+  })
+  roles: Role[];
 }
-// Tipo de um documento Usuario vindo do banco (com _id etc.).
-export type UsuarioDocument = HydratedDocument<Usuario>;
+// Tipo de um documento Usuario vindo do banco (com _id etc.).export type UsuarioDocument = HydratedDocument<Usuario>;
 export const UsuarioSchema = SchemaFactory.createForClass(Usuario);
 // Hook pre('save'): roda ANTES de gravar o documento.
 // function (e não arrow): precisa do "this" do documento.
